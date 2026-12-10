@@ -218,6 +218,38 @@ def check_anchor_drift() -> None:
     assert SPOT > BREAK_LEVEL
 
 
+# Exact output pins (cycle 2 hardening): any drift in the call text
+# fails the program before anything is written.
+EXPECTED_CHARS = 154
+EXPECTED_BYTES = 154
+EXPECTED_SHA256 = (
+    "a5cbe399c3cdc5b7def0880a747a1b12e882657f541652b69cb140e0012f3f1e"
+)
+
+
+def check_exact_pins(text: str) -> None:
+    """Byte-exact pins: length, byte count, and sha256 of output."""
+    encoded = text.encode("utf-8")
+    assert len(text) == EXPECTED_CHARS, len(text)
+    assert len(encoded) == EXPECTED_BYTES, len(encoded)
+    digest = hashlib.sha256(encoded).hexdigest()
+    assert digest == EXPECTED_SHA256, digest
+
+
+def check_repin_band() -> None:
+    """Ship-time spot must sit within the band of the build anchor."""
+    low = (SPOT * (1 - REPIN_BAND_PCT / 100)).quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP
+    )
+    high = (SPOT * (1 + REPIN_BAND_PCT / 100)).quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP
+    )
+    assert low < SPOT < high
+    # The band is narrower than the break distance, so a within-band
+    # drift cannot silently cross the break level before shipping.
+    assert REPIN_BAND_PCT < abs(PIN_BREAK_PCT)
+
+
 def check_levels_in_text(text: str) -> None:
     """Every stated level must appear in the call, exactly."""
     assert "$46,157.89" in text, "target level missing from text"
@@ -260,7 +292,9 @@ def check_gate_verdict() -> None:
 
 def main() -> None:
     check_scorer_gate(CALL)
+    check_exact_pins(CALL)
     check_cap11_recomputation()
+    check_repin_band()
     check_anchor_drift()
     check_perp_tape()
     check_levels_in_text(CALL)
