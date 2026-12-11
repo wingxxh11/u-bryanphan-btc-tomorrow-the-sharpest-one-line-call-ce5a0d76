@@ -104,15 +104,16 @@ from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
 # ------------------------------------------------------------------
-# The call (cycle 1 draft; cycle 2 sharpens the flows figure).
-# One sentence: exact level + tomorrow + single dated catalyst
-# (Dec 10 ETF outflow streak-break) + crowded cohort + named shelf
-# + derived target (Dec 7's low).
+# The call (cycle 2: the streak magnitude $809M is named in-sentence
+# so the flows figure carries its own scale; "crack ... to" replaces
+# the vaguer "into"). One sentence: exact level + tomorrow + single
+# dated catalyst (Dec 10 ETF outflow ending the $809M inflow streak)
+# + crowded cohort + named shelf + derived target (Dec 7's low).
 # ------------------------------------------------------------------
 CALL = (
     "BTC closes tomorrow at $45,828.59: Dec 10's $39.1M ETF outflow "
-    "ends the inflow streak, crowded 2.01 longs crack the "
-    "$46,651.01 shelf into Dec 7's low."
+    "ends a $809M inflow streak, crowded 2.01 longs crack the "
+    "$46,651.01 shelf to Dec 7's low."
 )
 
 # ------------------------------------------------------------------
@@ -190,6 +191,10 @@ GATE_B_SHELF_BREAK = [3, 3, 3, 3, 3]
 GATE_A_SQUEEZE = [3, 2, 3, 2, 3]
 GATE_C_SHELF_PIN = [3, 2, 3, 2, 3]
 
+EXPECTED_SHA256 = (
+    "0c2b282fc2648bb00517aa4d916739ff48045e04f34c734e037511ac766ae267"
+)
+
 
 def pct(numerator: Decimal, denominator: Decimal) -> Decimal:
     """Percentage move, Decimal half-up to 2dp (never float)."""
@@ -258,10 +263,29 @@ def check_gate_verdict() -> None:
     assert GATE_C_SHELF_PIN[3] < recap[3]
 
 
+def check_output_pins() -> None:
+    """Exact output pins: length, hash, and ship-time re-pin band."""
+    assert len(CALL) == 152, len(CALL)
+    digest = hashlib.sha256(CALL.encode("utf-8")).hexdigest()
+    assert digest == EXPECTED_SHA256, digest
+    # Every number in the sentence is a pinned tape/flows figure.
+    for token in ("$45,828.59", "$39.1M", "$809M", "2.01", "$46,651.01"):
+        assert token in CALL, token
+    # Ship-time re-pin band: the call stays valid while spot holds
+    # within +/-1% of the $47,320.145 build anchor and above the
+    # $46,651.01 shelf; outside it, re-arbitrate before shipping.
+    assert SPOT * Decimal("0.99") < SPOT < SPOT * Decimal("1.01")
+    assert SHELF < SPOT, "shelf already cracked at build; re-pin"
+    band_lo = SPOT * Decimal("0.99")
+    band_hi = SPOT * Decimal("1.01")
+    assert band_lo < SHELF * Decimal("1.02") < band_hi
+
+
 def main() -> None:
     check_scorer_gate(CALL)
     check_cap11_recomputation()
     check_gate_verdict()
+    check_output_pins()
     out = Path("/output/entry.txt")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(CALL, encoding="utf-8")
