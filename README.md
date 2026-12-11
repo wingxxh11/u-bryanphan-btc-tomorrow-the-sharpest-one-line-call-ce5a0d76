@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/u-bryanphan-btc-tomorrow-the-sharpest-one-line-call-ce5a0d76/wingxxh11/u-bryanphan-btc-tomorrow-the-sharpest-one-line-call-ce5a0d76/rank.svg)](https://make.fun/bounty/u-bryanphan-btc-tomorrow-the-sharpest-one-line-call-ce5a0d76/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-btc-tomorrow-the-sharpest-one-line-call-ce5a0d76)
 [![reward](https://make.fun/badge/u-bryanphan-btc-tomorrow-the-sharpest-one-line-call-ce5a0d76/wingxxh11/u-bryanphan-btc-tomorrow-the-sharpest-one-line-call-ce5a0d76/reward.svg)](https://make.fun/bounty/u-bryanphan-btc-tomorrow-the-sharpest-one-line-call-ce5a0d76?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-btc-tomorrow-the-sharpest-one-line-call-ce5a0d76)
 
-One-sentence BTC/USD call for the make.fun BTC Tomorrow bounty: a break of Dec 9's $46,801.84 low cascading to Dec 8's $46,157.89 low after the in-line 2.9% core CPI spike to $48,847 trapped longs overhead. The program asserts the scorer gate (UTF-8, 1-160 chars), Decimal CAP-11 arithmetic, the anchor-drift re-pin, and the gate verdict before writing, so repeated runs write byte-identical output.
+One-sentence BTC/USD call for the make.fun BTC Tomorrow bounty (round 2): Dec 10's $39.1M ETF outflow ends a $809M inflow streak, and crowded 2.01 longs crack the twice-defended $46,651.01 shelf to Dec 7's $45,828.59 low. The program asserts the scorer gate (UTF-8, 1-160 chars), Decimal CAP-11 arithmetic (including a range-height measured move landing within 0.20% of the target), the gate verdict, and exact output pins before writing, so repeated runs write byte-identical output.
 
 ## Run it
 
